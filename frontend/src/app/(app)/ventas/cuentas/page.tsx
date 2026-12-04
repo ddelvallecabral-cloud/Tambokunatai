@@ -41,6 +41,16 @@ export default function Cuentas() {
     }
   }
 
+  async function cobrarCuenta(cuenta: string, monto: number) {
+    setError("");
+    try {
+      await api(`/cuentas-por-cobrar/${cuenta}/cobrar`, { method: "POST", body: JSON.stringify({ monto }) });
+      cargar();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "No se pudo registrar el cobro.");
+    }
+  }
+
   return (
     <div className="space-y-5">
       {resumen && (
@@ -92,7 +102,8 @@ export default function Cuentas() {
             return (
               <li key={c.id} className="px-4 py-3">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <Link href={`/ventas/${c.venta}`} className="w-20 font-medium hover:underline">{c.venta_codigo}</Link>
+                  {c.venta ? <Link href={`/ventas/${c.venta}`} className="w-20 font-medium hover:underline">{c.venta_codigo}</Link>
+                    : <span className="w-full text-sm text-stone-600 sm:w-auto">{c.concepto}</span>}
                   <Link href={`/ventas/clientes/${c.cliente}`} className="min-w-0 flex-1 truncate hover:underline">{c.cliente_nombre}</Link>
                   <Insignia color={ESTADO_CUENTA[c.estado].color}>{ESTADO_CUENTA[c.estado].nombre}</Insignia>
                   <span className="ml-auto text-right text-sm tabular-nums">
@@ -103,6 +114,7 @@ export default function Cuentas() {
                     </span>
                   </span>
                 </div>
+                {!c.venta && c.saldo > 0 && c.estado !== "anulada" && <CobrarCuenta saldo={c.saldo} onCobrar={(m) => cobrarCuenta(c.id, m)} />}
                 {c.cobros.length > 0 && (
                   <ul className="mt-2 space-y-1 border-l-2 border-stone-100 pl-3 text-xs text-stone-600">
                     {c.cobros.map((p) => (
@@ -121,8 +133,23 @@ export default function Cuentas() {
           })}
         </ul>
       )}
-      <p className="text-xs text-stone-500">Para cobrar, entrá a la venta y usá “Registrar cobro”.</p>
+      <p className="text-xs text-stone-500">Para cobrar una venta, entrá a la venta y usá “Registrar cobro”. Las deudas cargadas como saldo inicial se cobran acá.</p>
     </div>
+  );
+}
+
+function CobrarCuenta({ saldo, onCobrar }: { saldo: number; onCobrar: (monto: number) => void }) {
+  const [monto, setMonto] = useState(String(saldo));
+  const valor = Number(monto.replace(/\D/g, ""));
+  return (
+    <form className="mt-2 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (valor > 0) onCobrar(valor); }}>
+      <label className="text-xs text-stone-600" htmlFor="monto-cobro">Cobrar Gs.</label>
+      <input id="monto-cobro" inputMode="numeric" value={monto} onChange={(e) => setMonto(e.target.value.replace(/\D/g, ""))}
+             className={`${estiloInput} w-36 py-1.5 text-right tabular-nums`} />
+      <button type="submit" disabled={!valor || valor > saldo} className="rounded-lg bg-campo-700 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
+        Registrar cobro
+      </button>
+    </form>
   );
 }
 

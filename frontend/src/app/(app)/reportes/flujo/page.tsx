@@ -61,7 +61,12 @@ function Flujo() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-stone-500">Entradas: cobros registrados. Salidas: pagos a proveedores y gastos aprobados (se toman como pagados en su fecha). No incluye el saldo de caja anterior al período.</p>
+          <p className="text-sm text-stone-700">
+            Saldo de caja al empezar el período: <span className="font-medium tabular-nums">{gsSigno(r.saldo_inicial)}</span>.
+            Al terminar: <span className="font-medium tabular-nums">{gsSigno(r.saldo_final)}</span>.
+            {r.apertura && <> Incluye el saldo inicial de caja de {gs(r.apertura.monto)} del {fechaCorta(r.apertura.fecha)}.</>}
+          </p>
+          <p className="text-xs text-stone-500">Entradas: cobros registrados. Salidas: pagos a proveedores y gastos aprobados (se toman como pagados en su fecha).</p>
         </>
       )}
     </div>

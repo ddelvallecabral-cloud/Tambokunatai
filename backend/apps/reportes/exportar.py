@@ -68,9 +68,13 @@ def _flujo(desde, hasta, agrupar="dia"):
     columnas = [("periodo", "Día" if agrupar == "dia" else "Mes", "fecha" if agrupar == "dia" else "mes"),
                 ("cobros", "Cobros", "gs"), ("pagos_proveedores", "Pagos a proveedores", "gs"), ("gastos", "Gastos", "gs"),
                 ("neto", "Neto", "gs"), ("acumulado", "Acumulado", "gs")]
-    filas = r["filas"] + [{"periodo": None, **r["totales"], "acumulado": None, "_negrita": True, "_etiqueta": "Total"}]
+    filas = r["filas"] + [{"periodo": None, **r["totales"], "acumulado": r["saldo_final"], "_negrita": True,
+                           "_etiqueta": "Total"}]
     titulo = "Flujo de caja diario" if agrupar == "dia" else "Flujo de caja mensual"
     return titulo, [{"titulo": titulo, "columnas": columnas, "filas": filas}], [
+        f"Saldo de caja al empezar el período: {_texto(r['saldo_inicial'], 'gs')}."
+        + (f" Incluye el saldo inicial de caja de {_texto(r['apertura']['monto'], 'gs')} cargado el "
+           f"{r['apertura']['fecha']:%d/%m/%Y}." if r["apertura"] else ""),
         "Entradas: cobros registrados. Salidas: pagos a proveedores y gastos aprobados (tomados como pagados en su fecha)."]
 
 

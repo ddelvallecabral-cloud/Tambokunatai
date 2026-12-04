@@ -1,0 +1,31 @@
+{
+  "fuente": "Hojas a mano del dueño: inventario de queso y caja del 23/11/26",
+  "fecha": "2026-11-23",
+  "precio_queso_kg": 40000,
+  "queso": {
+    "fecha_lotes": "2026-11-21",
+    "nota": "Elaboradas entre el 05/11/26 y el 21/11/26. La rodaja 25 (1,140 kg) no se carga: es para consumo de los dueños.",
+    "rodajas_kg": ["1.850", "1.130", "1.565", "1.410", "0.835", "0.795", "0.430", "1.300", "1.295", "1.140",
+                   "0.985", "0.985", "0.525", "0.610", "1.395", "1.700", "1.320", "0.585", "0.565", "0.890",
+                   "1.965", "1.525", "1.365", "1.060"],
+    "vendido_antes_del_recuento": {"fecha_lote": "2026-11-05", "kg": "2.000",
+                                   "nota": "Queso vendido a Tía Mirtha el 22/11/26, antes del recuento del 23/11/26"}
+  },
+  "caja": {"fecha": "2026-11-22", "monto": 3780933, "nota": "Amanecido según la caja del 23/11/26"},
+  "clientes": [
+    {"nombre": "Tía Mirtha", "notas": "Familiar: precio especial."},
+    {"nombre": "Dr. Rey"},
+    {"nombre": "Rechina"},
+    {"nombre": "Hierro Metal"}
+  ],
+  "ventas": [
+    {"cliente": "Tía Mirtha", "fecha": "2026-11-22", "kg": "2", "precio_kg": 30000,
+     "observaciones": "Venta 01. Precio especial para un familiar. Cobrado en efectivo, a depositar."},
+    {"cliente": "Dr. Rey", "fecha": "2026-11-23", "kg": "3", "precio_kg": 40000, "observaciones": "Venta 02."},
+    {"cliente": "Rechina", "fecha": "2026-11-23", "kg": "2", "precio_kg": 40000, "observaciones": "Venta 03."}
+  ],
+  "cuentas_por_cobrar": [
+    {"cliente": "Hierro Metal", "monto": 5000000, "fecha": "2026-11-23", "vencimiento": "2026-12-23",
+     "concepto": "Saldo a cobrar al 23/11/26 (según la caja de ese día)"}
+  ]
+}

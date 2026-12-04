@@ -25,14 +25,17 @@ class LoteQueso(AuditableModel):
     numero = models.PositiveSmallIntegerField(default=1, help_text="Número de lote del día")
     fecha = models.DateField(db_index=True)
     litros_leche = models.DecimalField(max_digits=9, decimal_places=1, default=CERO)
-    kg_obtenidos = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True,
-                                       validators=[MinValueValidator(Decimal("0.01"))])
-    merma_kg = models.DecimalField(max_digits=8, decimal_places=2, default=CERO,
+    kg_obtenidos = models.DecimalField(max_digits=9, decimal_places=3, null=True, blank=True,
+                                       validators=[MinValueValidator(Decimal("0.001"))])
+    merma_kg = models.DecimalField(max_digits=9, decimal_places=3, default=CERO,
                                    validators=[MinValueValidator(CERO)])
     rendimiento_l_kg = models.DecimalField("rendimiento (L/kg)", max_digits=6, decimal_places=2,
                                            null=True, blank=True)
     rendimiento_fuera_de_rango = models.BooleanField(default=False)
     observaciones = models.TextField(blank=True)
+    apertura = models.BooleanField(
+        default=False, editable=False,
+        help_text="Queso del inventario inicial (cargado con manage.py cargar_apertura), sin lote de leche")
     cerrado_por = models.ForeignKey("cuentas.Usuario", null=True, blank=True, on_delete=models.PROTECT,
                                     related_name="+", editable=False)
     fecha_cierre = models.DateTimeField(null=True, blank=True, editable=False)

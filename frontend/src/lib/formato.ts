@@ -2,7 +2,7 @@ const n1 = new Intl.NumberFormat("es-PY", { maximumFractionDigits: 1 });
 const n2 = new Intl.NumberFormat("es-PY", { maximumFractionDigits: 2 });
 const n3 = new Intl.NumberFormat("es-PY", { maximumFractionDigits: 3 });
 
-export const kg = (v: string | number | null | undefined) => (v == null || v === "" ? "—" : `${n2.format(Number(v))} kg`);
+export const kg = (v: string | number | null | undefined) => (v == null || v === "" ? "—" : `${n3.format(Number(v))} kg`);
 export const decimal1 = (v: string | number | null | undefined) => (v == null || v === "" ? "—" : n1.format(Number(v)));
 export const rendimiento = (v: string | number | null | undefined) => (v == null ? "—" : `${n2.format(Number(v))} L/kg`);
 

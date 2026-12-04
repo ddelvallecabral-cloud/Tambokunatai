@@ -32,6 +32,8 @@ class Command(BaseCommand):
         parser.add_argument("--nombre", help="Nombre completo del Administrador")
         parser.add_argument("--clave-desde", metavar="VARIABLE",
                             help="Tomar la clave de esta variable de entorno en lugar de preguntarla")
+        parser.add_argument("--si-no-existe", action="store_true",
+                            help="Si ya hay un Administrador, no hacer nada (para correrlo en cada arranque)")
 
     def _pedir(self, valor, pregunta):
         while not (valor or "").strip():
@@ -40,6 +42,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **o):
         if Usuario.objects.filter(roles__codigo=ADMIN, is_active=True).exists():
+            if o["si_no_existe"]:
+                self.stdout.write("Ya hay un Administrador: no se creó nada.")
+                return
             raise CommandError("Ya hay un Administrador activo. Los demás usuarios se crean desde la pantalla "
                                "Usuarios y roles.")
         nombre_tambo = self._pedir(o["establecimiento"], "Nombre del tambo")
