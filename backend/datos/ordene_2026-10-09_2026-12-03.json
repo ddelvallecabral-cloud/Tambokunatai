@@ -5,7 +5,8 @@
   "11 al 16/10, 26/11 y 3/12: solo hay ordeñe de la mañana.",
   "25/10: la fila tachada (vaca 11) se carga a la mañana, como dice el total escrito (16 L).",
   "6/11 mañana: la 22 figura con 2 pero el total escrito es 20; se cargan 3 L (como los demás días).",
-  "17/11 tarde: la 512 figura con 1 pero el total escrito es 10; se cargan 2 L (como los demás días)."
+  "17/11 tarde: la 512 figura con 1 pero el total escrito es 10; se cargan 2 L (como los demás días).",
+  "BX (del 29/11 en adelante) no se carga, a pedido del dueño."
  ],
  "destino_queso_hasta": "2026-11-21",
  "vacas_secas": {
@@ -822,8 +823,7 @@
     "06": 3,
     "525": 3,
     "22": 3,
-    "502": 2,
-    "BX": 4
+    "502": 2
    },
    "tarde": {
     "512": 2,
@@ -842,8 +842,7 @@
     "06": 3,
     "525": 3,
     "22": 3,
-    "502": 2,
-    "BX": 3
+    "502": 2
    },
    "tarde": {
     "512": 2,
@@ -851,8 +850,7 @@
     "06": 2,
     "525": 1,
     "22": 2,
-    "502": 1,
-    "BX": 2
+    "502": 1
    }
   },
   {
@@ -863,8 +861,7 @@
     "06": 3,
     "525": 3,
     "22": 3,
-    "502": 2,
-    "BX": 3
+    "502": 2
    },
    "tarde": {
     "512": 2,
@@ -872,8 +869,7 @@
     "06": 2,
     "525": 1,
     "22": 2,
-    "502": 1,
-    "BX": 2
+    "502": 1
    }
   },
   {
@@ -884,8 +880,7 @@
     "06": 3,
     "525": 3,
     "22": 3,
-    "502": 2,
-    "BX": 3
+    "502": 2
    },
    "tarde": {
     "512": 2,
@@ -893,8 +888,7 @@
     "06": 2,
     "525": 1,
     "22": 2,
-    "502": 1,
-    "BX": 2
+    "502": 1
    }
   },
   {
@@ -905,8 +899,7 @@
     "06": 3,
     "525": 3,
     "22": 3,
-    "502": 2,
-    "BX": 3
+    "502": 2
    }
   }
  ]
