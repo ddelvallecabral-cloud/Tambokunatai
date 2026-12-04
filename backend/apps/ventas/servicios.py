@@ -284,8 +284,10 @@ def registrar_cobro(usuario, cuenta: CuentaPorCobrar, *, monto, fecha=None, medi
                                  usuario=usuario)
     _recalcular_cuenta(cuenta)
     auditoria.registrar("registrar_cobro", "cuentas_por_cobrar", cuenta.pk, cambios={
-        "venta": cuenta.venta.codigo, "monto": monto, "medio": medio, "saldo": [cuenta.saldo + monto, cuenta.saldo]})
-    _actualizar_estado(cuenta.venta)
+        "venta": cuenta.venta.codigo if cuenta.venta else cuenta.concepto, "monto": monto, "medio": medio,
+        "saldo": [cuenta.saldo + monto, cuenta.saldo]})
+    if cuenta.venta:
+        _actualizar_estado(cuenta.venta)
     return cobro
 
 
@@ -304,7 +306,7 @@ def anular_cobro(usuario, cobro: Cobro, motivo: str) -> Cobro:
     auditoria.registrar("anular_cobro", "cuentas_por_cobrar", cobro.cuenta_id,
                         cambios={"cobro": cobro.pk, "monto": cobro.monto}, motivo=motivo)
     venta = cobro.cuenta.venta
-    if venta.estado_venta == EstadoVenta.COBRADA:
+    if venta and venta.estado_venta == EstadoVenta.COBRADA:
         venta.estado_venta = EstadoVenta.ENTREGADA
         venta.save()
     return cobro
@@ -372,6 +374,7 @@ def historial_cliente(cliente: Cliente) -> dict:
         if vl.venta.codigo not in fila["ventas"]:
             fila["ventas"].append(vl.venta.codigo)
     validas = [v for v in ventas if v.estado_venta != EstadoVenta.ANULADA]
+    sin_venta = cliente.cuentas.filter(venta__isnull=True).exclude(estado=EstadoCuenta.ANULADA)
     return {
         "ventas": ventas,
         "lotes_entregados": sorted(lotes.values(), key=lambda f: f["fecha_lote"], reverse=True),
@@ -380,7 +383,8 @@ def historial_cliente(cliente: Cliente) -> dict:
             "total_comprado": sum(v.total for v in validas),
             "kg_queso": sum((v.cantidad for v in validas if v.producto == Producto.QUESO), CERO),
             "litros_leche": sum((v.cantidad for v in validas if v.producto == Producto.LECHE), CERO),
-            "saldo_pendiente": sum(v.cuenta.saldo for v in validas if v.cuenta.estado != EstadoCuenta.ANULADA),
+            "saldo_pendiente": sum(v.cuenta.saldo for v in validas if v.cuenta.estado != EstadoCuenta.ANULADA)
+            + sum(c.saldo for c in sin_venta),
             "ultima_compra": validas[0].fecha if validas else None,
         },
     }

@@ -20,7 +20,7 @@ from django.db.models.functions import Coalesce
 
 from apps.compras.models import Compra, CompraItem, CuentaPorPagar, EstadoCompra, EstadoCuentaPagar, Pago
 from apps.core.mixins import EstadoRegistro
-from apps.core.models import Auditoria
+from apps.core.models import Auditoria, Configuracion
 from apps.gastos.models import CentroCosto, Gasto
 from apps.leche.models import LoteLeche
 from apps.queso.models import LoteQueso
@@ -92,7 +92,8 @@ def litros_entre(desde, hasta) -> Decimal:
 
 
 def queso_entre(desde, hasta) -> dict:
-    r = lotes_queso_cerrados().filter(fecha__gte=desde, fecha__lte=hasta).aggregate(
+    """Queso elaborado en el sistema. El inventario inicial (apertura) no cuenta: no tiene leche y no es producción del período."""
+    r = lotes_queso_cerrados().filter(apertura=False, fecha__gte=desde, fecha__lte=hasta).aggregate(
         kg=Coalesce(Sum("kg_obtenidos"), Value(CERO), output_field=_decimal(2)),
         merma=Coalesce(Sum("merma_kg"), Value(CERO), output_field=_decimal(2)),
         litros=Coalesce(Sum("litros_leche"), Value(CERO), output_field=_decimal(1)),
@@ -315,23 +316,50 @@ def estado_resultados(desde, hasta) -> dict:
 def flujo_caja(desde, hasta, agrupar: str = "dia") -> dict:
     """Plata que entró (cobros) y salió (pagos a proveedores y gastos aprobados), por día o por mes."""
     clave = (lambda f: f) if agrupar == "dia" else (lambda f: f.replace(day=1))
-    filas = defaultdict(lambda: {"cobros": 0, "pagos_proveedores": 0, "gastos": 0})
+    filas = defaultdict(lambda: {"cobros": 0, "pagos_proveedores": 0, "gastos": 0, "saldo_apertura": 0})
     for c in Cobro.objects.filter(anulado=False, fecha__gte=desde, fecha__lte=hasta).values("fecha").annotate(t=Sum("monto")):
         filas[clave(c["fecha"])]["cobros"] += c["t"]
     for p in Pago.objects.filter(anulado=False, fecha__gte=desde, fecha__lte=hasta).values("fecha").annotate(t=Sum("monto")):
         filas[clave(p["fecha"])]["pagos_proveedores"] += p["t"]
     for g in gastos_aprobados().filter(fecha__gte=desde, fecha__lte=hasta).values("fecha").annotate(t=Sum("monto")):
         filas[clave(g["fecha"])]["gastos"] += g["t"]
+    saldo_inicial = saldo_caja_antes(desde)
+    inicial = caja_inicial()
+    apertura = inicial if inicial and desde <= inicial["fecha"] <= hasta else None
+    if apertura:
+        filas[clave(apertura["fecha"])]["saldo_apertura"] = apertura["monto"]
     salida = []
-    acumulado = 0
+    acumulado = saldo_inicial
     for periodo in sorted(filas):
         f = filas[periodo]
         neto = f["cobros"] - f["pagos_proveedores"] - f["gastos"]
-        acumulado += neto
+        acumulado += neto + f["saldo_apertura"]
         salida.append({"periodo": periodo, **f, "salidas": f["pagos_proveedores"] + f["gastos"],
                        "neto": neto, "acumulado": acumulado})
     totales = {k: sum(f[k] for f in salida) for k in ("cobros", "pagos_proveedores", "gastos", "salidas", "neto")}
-    return {"desde": desde, "hasta": hasta, "agrupar": agrupar, "filas": salida, "totales": totales}
+    return {"desde": desde, "hasta": hasta, "agrupar": agrupar, "saldo_inicial": saldo_inicial, "apertura": apertura,
+            "saldo_final": acumulado, "filas": salida, "totales": totales}
+
+
+def caja_inicial() -> dict | None:
+    """Saldo de caja de apertura cargado con manage.py cargar_apertura: {"monto": int, "fecha": "AAAA-MM-DD"}."""
+    conf = Configuracion.objects.filter(clave="caja.saldo_inicial").first()
+    if not conf or not isinstance(conf.valor, dict):
+        return None
+    return {"monto": int(conf.valor["monto"]), "fecha": datetime.date.fromisoformat(conf.valor["fecha"])}
+
+
+def saldo_caja_antes(fecha) -> int:
+    """Saldo de caja al empezar `fecha`: el de apertura más lo que entró y salió desde la apertura hasta el día anterior.
+    Sin apertura cargada, el flujo arranca en cero como antes."""
+    inicial = caja_inicial()
+    if inicial is None or inicial["fecha"] > fecha:
+        return 0
+    desde, hasta = inicial["fecha"], fecha - datetime.timedelta(days=1)
+    entra = Cobro.objects.filter(anulado=False, fecha__gte=desde, fecha__lte=hasta).aggregate(t=Sum("monto"))["t"] or 0
+    sale = (Pago.objects.filter(anulado=False, fecha__gte=desde, fecha__lte=hasta).aggregate(t=Sum("monto"))["t"] or 0) + \
+        (gastos_aprobados().filter(fecha__gte=desde, fecha__lte=hasta).aggregate(t=Sum("monto"))["t"] or 0)
+    return inicial["monto"] + entra - sale
 
 
 def cuentas_pendientes(fecha=None) -> dict:

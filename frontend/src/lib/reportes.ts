@@ -41,7 +41,10 @@ export type EstadoResultados = {
 };
 
 export type FilaFlujo = { periodo: string; cobros: number; pagos_proveedores: number; gastos: number; salidas: number; neto: number; acumulado: number };
-export type FlujoCaja = { desde: string; hasta: string; agrupar: "dia" | "mes"; filas: FilaFlujo[]; totales: Omit<FilaFlujo, "periodo" | "acumulado"> };
+export type FlujoCaja = {
+  desde: string; hasta: string; agrupar: "dia" | "mes"; filas: FilaFlujo[]; totales: Omit<FilaFlujo, "periodo" | "acumulado">;
+  saldo_inicial: number; saldo_final: number; apertura: { monto: number; fecha: string } | null;
+};
 
 export type FilaLote = {
   lote: string; codigo: string; fecha: string; estado: string; litros: string; kg: string; rendimiento: string | null;

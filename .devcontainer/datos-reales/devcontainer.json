@@ -1,0 +1,17 @@
+{
+  // Codespace con los DATOS REALES del tambo: sin datos de prueba, con la carga de apertura del 23/11/26
+  // (queso en stock, caja, cuentas a cobrar y las primeras ventas). Es otro Codespace, separado del de prueba.
+  "name": "ERP Tambo Kuñatai (datos reales)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" },
+  "postCreateCommand": "test -f .env || (cp .env.example .env && sed -i 's/^SEED_DEMO=.*/SEED_DEMO=0/' .env && sed -i 's/^CARGAR_APERTURA=.*/CARGAR_APERTURA=1/' .env)",
+  "postStartCommand": "docker compose up -d --build",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "ERP Tambo", "onAutoForward": "openBrowser" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

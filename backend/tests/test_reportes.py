@@ -281,7 +281,8 @@ class TestExportables:
 @pytest.mark.django_db
 class TestControl:
     def test_historial_de_aprobaciones(self, mes, admin):
-        filas = reportes.historial_aprobaciones(INICIO, HOY)
+        # Las aprobaciones quedan con la fecha real en que corre la prueba, no con HOY.
+        filas = reportes.historial_aprobaciones(INICIO, max(HOY, datetime.date.today()))
         del_admin = [f for f in filas if f["usuario"] == admin.nombre and f["accion"] == "aprobar"]
         entidades = {f["entidad"] for f in del_admin}
         assert {"gastos", "lotes_queso"} <= entidades

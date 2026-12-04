@@ -60,7 +60,7 @@ export type Venta = {
 };
 
 export type Cuenta = {
-  id: string; venta: string; venta_codigo: string; cliente: string; cliente_nombre: string;
+  id: string; venta: string | null; venta_codigo: string | null; concepto: string; cliente: string; cliente_nombre: string;
   monto: number; cobrado: number; saldo: number; fecha_emision: string; vencimiento: string; estado: EstadoCuenta;
   cobros: Cobro[];
 };
@@ -135,8 +135,8 @@ const gs0 = new Intl.NumberFormat("es-PY", { maximumFractionDigits: 0 });
 /** Guaraníes: "Gs. 486.000". */
 export const gs = (v: number | string | null | undefined) => (v == null || v === "" ? "—" : `Gs. ${gs0.format(Number(v))}`);
 
-const n2 = new Intl.NumberFormat("es-PY", { maximumFractionDigits: 2 });
-export const cantidadVenta = (v: string | number, unidad: string) => `${n2.format(Number(v))} ${unidad === "l" ? "L" : unidad}`;
+const n3 = new Intl.NumberFormat("es-PY", { maximumFractionDigits: 3 });
+export const cantidadVenta = (v: string | number, unidad: string) => `${n3.format(Number(v))} ${unidad === "l" ? "L" : unidad}`;
 
 /** Una venta vencida: con saldo y con fecha de vencimiento ya pasada. */
 export const vencida = (vencimiento: string, hoy: string) => vencimiento < hoy;

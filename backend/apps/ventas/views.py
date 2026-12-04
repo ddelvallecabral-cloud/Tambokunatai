@@ -185,6 +185,17 @@ class CuentaViewSet(PermisosPorAccion, mixins.ListModelMixin, mixins.RetrieveMod
                 qs = qs.filter(vencimiento__lt=servicios.hoy())
         return qs.order_by("vencimiento", "fecha_emision")
 
+    @action(detail=True, methods=["post"])
+    def cobrar(self, request, pk=None):
+        """Cobrar una cuenta que no viene de una venta del sistema (saldo inicial). Las de ventas se cobran desde la venta."""
+        cuenta = self.get_object()
+        if cuenta.venta_id:
+            return Response({"detail": "Esta cuenta es de una venta: cobrala desde la venta."}, status=409)
+        datos = CobroEntradaSerializer(data=request.data)
+        datos.is_valid(raise_exception=True)
+        servicios.registrar_cobro(request.user, cuenta, **datos.validated_data)
+        return Response(CuentaSerializer(self.get_queryset().get(pk=cuenta.pk)).data, status=status.HTTP_201_CREATED)
+
     @action(detail=False, methods=["post"], url_path=r"cobros/(?P<cobro_id>[0-9a-f-]+)/anular")
     def anular_cobro(self, request, cobro_id=None):
         cobro = Cobro.objects.filter(pk=cobro_id).first()

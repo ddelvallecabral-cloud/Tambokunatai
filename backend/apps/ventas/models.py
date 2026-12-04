@@ -91,7 +91,7 @@ class Venta(AuditableModel):
     fecha = models.DateField(db_index=True)
     cliente = models.ForeignKey(Cliente, on_delete=models.PROTECT, related_name="ventas")
     producto = models.CharField(max_length=10, choices=Producto.choices)
-    cantidad = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    cantidad = models.DecimalField(max_digits=11, decimal_places=3, validators=[MinValueValidator(Decimal("0.001"))])
     precio_unitario = models.PositiveIntegerField()
     precio_de_lista = models.PositiveIntegerField(help_text="Precio que daba la tabla al momento de vender")
     total = models.PositiveBigIntegerField()
@@ -130,7 +130,7 @@ class VentaLote(models.Model):
     # Para leche: el destino "venta" del lote de leche que se usó.
     destino = models.OneToOneField("leche.DestinoLeche", null=True, blank=True, on_delete=models.SET_NULL,
                                    related_name="uso_venta")
-    cantidad = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    cantidad = models.DecimalField(max_digits=11, decimal_places=3, validators=[MinValueValidator(Decimal("0.001"))])
 
     class Meta:
         db_table = "venta_lotes"
@@ -152,7 +152,9 @@ class EstadoCuenta(models.TextChoices):
 
 class CuentaPorCobrar(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
-    venta = models.OneToOneField(Venta, on_delete=models.PROTECT, related_name="cuenta")
+    venta = models.OneToOneField(Venta, null=True, blank=True, on_delete=models.PROTECT, related_name="cuenta")
+    concepto = models.CharField(max_length=200, blank=True,
+                                help_text="Para una deuda sin venta en el sistema (saldo inicial)")
     cliente = models.ForeignKey(Cliente, on_delete=models.PROTECT, related_name="cuentas")
     monto = models.PositiveBigIntegerField()
     cobrado = models.PositiveBigIntegerField(default=0)
@@ -166,7 +168,9 @@ class CuentaPorCobrar(models.Model):
         db_table = "cuentas_por_cobrar"
         ordering = ["vencimiento"]
         constraints = [models.CheckConstraint(condition=Q(cobrado__lte=models.F("monto")),
-                                              name="cuenta_cobrado_no_supera_monto")]
+                                              name="cuenta_cobrado_no_supera_monto"),
+                       models.CheckConstraint(condition=Q(venta__isnull=False) | ~Q(concepto=""),
+                                              name="cuenta_con_venta_o_concepto")]
 
     @property
     def saldo(self) -> int:

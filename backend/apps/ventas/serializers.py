@@ -71,12 +71,15 @@ class CobroSerializer(serializers.ModelSerializer):
 class CuentaSerializer(serializers.ModelSerializer):
     saldo = serializers.IntegerField(read_only=True)
     cobros = CobroSerializer(many=True, read_only=True)
-    venta_codigo = serializers.CharField(source="venta.codigo", read_only=True)
+    venta_codigo = serializers.SerializerMethodField()
     cliente_nombre = serializers.CharField(source="cliente.nombre", read_only=True)
+
+    def get_venta_codigo(self, cuenta):
+        return cuenta.venta.codigo if cuenta.venta_id else None
 
     class Meta:
         model = CuentaPorCobrar
-        fields = ["id", "venta", "venta_codigo", "cliente", "cliente_nombre", "monto", "cobrado", "saldo",
+        fields = ["id", "venta", "venta_codigo", "concepto", "cliente", "cliente_nombre", "monto", "cobrado", "saldo",
                   "fecha_emision", "vencimiento", "estado", "cobros"]
 
 

@@ -79,6 +79,7 @@ class Motivo(models.TextChoices):
     DEVOLUCION = "devolucion", "Devolución por venta anulada"
     MERMA = "merma", "Merma"
     ANULACION_COMPRA = "anul_compra", "Anulación de una compra"
+    APERTURA = "apertura", "Inventario inicial"
 
 
 class MovimientoInventario(models.Model):
