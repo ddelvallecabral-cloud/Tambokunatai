@@ -31,7 +31,7 @@ y abrí esa dirección en el teléfono. Cuando termines, cerrá la pestaña: el 
 ## Codespace con los datos reales del tambo
 
 Es otro Codespace, separado del de prueba: arranca **sin datos de ejemplo** y con la carga de apertura del
-23/11/26 (24 rodajas de queso, la caja, lo que debe Hierro Metal y las ventas 01 a 03).
+23/11/26 (24 rodajas de queso, la caja, lo que debe Hierro Metal y las ventas 01 a 03) y el ordeñe por vaca del cuaderno.
 
 1. Entrá a
    **<https://codespaces.new/ddelvallecabral-cloud/Tambokunatai?quickstart=1&devcontainer_path=.devcontainer/datos-reales/devcontainer.json>**
@@ -40,7 +40,9 @@ Es otro Codespace, separado del de prueba: arranca **sin datos de ejemplo** y co
 
 Los datos quedan guardados mientras exista ese Codespace (GitHub borra los que no se usan en 30 días). Los datos
 de apertura están en `backend/datos/apertura_2026-11-23.json` y se cargan con `python manage.py cargar_apertura`
-(una sola vez; en un servidor propio, después de `iniciar`).
+(una sola vez; en un servidor propio, después de `iniciar`). El ordeñe por vaca del cuaderno (del 9/10 al 3/12/26) está en
+`backend/datos/ordene_2026-10-09_2026-12-03.json` y se carga con `python manage.py cargar_ordene`: no toca las sesiones ya
+cargadas, así que se puede volver a correr cuando se agreguen días.
 
 ## Instalación en una computadora (Docker)
 

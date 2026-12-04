@@ -80,3 +80,22 @@ def test_operador_no_cobra_cuentas(apertura, operador, como):
     cuenta = CuentaPorCobrar.objects.get(cliente__nombre="Hierro Metal")
     assert como(operador).post(f"/api/v1/cuentas-por-cobrar/{cuenta.pk}/cobrar", {"monto": 1},
                                format="json").status_code == 403
+
+
+def test_ordene_del_cuaderno(apertura):
+    from apps.leche.models import LoteLeche
+    from apps.rodeo.models import Animal, OrdeneVaca
+
+    call_command("cargar_ordene")
+    lotes = LoteLeche.objects.all()
+    assert lotes.count() == 88 and sum(l.litros for l in lotes) == D("1248")
+    # 25/10 a la mañana: total escrito 16 L, con la vaca tachada (11).
+    assert lotes.get(fecha=datetime.date(2026, 10, 25), ordene="manana").litros == D("16")
+    vacas = {o.animal.caravana: o.litros for o in OrdeneVaca.objects.filter(
+        lote_leche__fecha=datetime.date(2026, 11, 29), lote_leche__ordene="manana").select_related("animal")}
+    assert vacas == {"512": 3, "520": 3, "06": 3, "525": 3, "22": 3, "502": 2, "BX": 4}
+    assert lotes.get(fecha=datetime.date(2026, 11, 21), ordene="tarde").destino == "elaboracion_queso"
+    assert lotes.get(fecha=datetime.date(2026, 11, 23), ordene="manana").destino == "pendiente"
+    assert Animal.objects.get(caravana="15").situacion == "seca"
+    call_command("cargar_ordene")
+    assert LoteLeche.objects.count() == 88
